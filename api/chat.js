@@ -107,11 +107,7 @@ module.exports = async function handler(req, res) {
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents,
-    generationConfig: {
-      maxOutputTokens: 400,
-      temperature: 0.6,
-      thinkingConfig: { thinkingBudget: 0 },
-    },
+    generationConfig: { maxOutputTokens: 400, temperature: 0.6 },
   });
 
   let lastStatus = null;
