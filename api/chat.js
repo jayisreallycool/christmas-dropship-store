@@ -157,3 +157,5 @@ module.exports = async function handler(req, res) {
     .status(502)
     .json({ error: "assistant_unavailable", upstream_status: lastStatus });
 };
+
+// redeploy 2026-12-15: pick up updated GEMINI_API_KEY
