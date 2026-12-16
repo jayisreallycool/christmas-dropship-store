@@ -159,3 +159,4 @@ module.exports = async function handler(req, res) {
 };
 
 // redeploy 2026-12-15: pick up updated GEMINI_API_KEY
+// redeploy 2026-12-15b: pick up updated GEMINI_API_KEY
