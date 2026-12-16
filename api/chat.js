@@ -100,10 +100,9 @@ module.exports = async function handler(req, res) {
   // Try candidate model endpoints in order; a 404 means that model name is
   // not available to this key on that API version, so fall through to the next.
   const candidates = [
-    ["v1beta", "gemini-2.5-flash"],
-    ["v1", "gemini-2.5-flash"],
-    ["v1beta", "gemini-2.0-flash"],
-    ["v1beta", "gemini-2.5-flash-lite"],
+    ["v1beta", "gemini-3.5-flash"],
+    ["v1beta", "gemini-3.5-flash-lite"],
+    ["v1", "gemini-3.5-flash"],
   ];
   const payload = JSON.stringify({
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
