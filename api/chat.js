@@ -112,6 +112,7 @@ module.exports = async function handler(req, res) {
   });
 
   let lastStatus = null;
+  let lastMessage = null;
   for (const [version, model] of candidates) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 20000);
@@ -128,14 +129,25 @@ module.exports = async function handler(req, res) {
           signal: controller.signal,
         }
       );
-      if (upstream.status === 404) {
-        lastStatus = 404;
-        continue;
-      }
       if (!upstream.ok) {
-        return res
-          .status(502)
-          .json({ error: "assistant_unavailable", upstream_status: upstream.status });
+        // Google's error message explains the failure (it never contains the
+        // key) — surface it so the store owner can act on the real reason.
+        try {
+          const errData = await upstream.json();
+          lastMessage =
+            (errData && errData.error && errData.error.message) || null;
+        } catch {
+          lastMessage = null;
+        }
+        lastStatus = upstream.status;
+        if (upstream.status === 404) {
+          continue;
+        }
+        return res.status(502).json({
+          error: "assistant_unavailable",
+          upstream_status: upstream.status,
+          upstream_message: lastMessage,
+        });
       }
       const data = await upstream.json();
       const reply =
@@ -153,9 +165,11 @@ module.exports = async function handler(req, res) {
       clearTimeout(timer);
     }
   }
-  return res
-    .status(502)
-    .json({ error: "assistant_unavailable", upstream_status: lastStatus });
+  return res.status(502).json({
+    error: "assistant_unavailable",
+    upstream_status: lastStatus,
+    upstream_message: lastMessage,
+  });
 };
 
 // redeploy 2026-12-15: pick up updated GEMINI_API_KEY
