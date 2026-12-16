@@ -97,43 +97,63 @@ module.exports = async function handler(req, res) {
   }
   contents.push({ role: "user", parts: [{ text: message }] });
 
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 20000);
-  try {
-    const upstream = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": apiKey,
-        },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          generationConfig: { maxOutputTokens: 400, temperature: 0.6 },
-        }),
-        signal: controller.signal,
+  // Try candidate model endpoints in order; a 404 means that model name is
+  // not available to this key on that API version, so fall through to the next.
+  const candidates = [
+    ["v1beta", "gemini-2.5-flash"],
+    ["v1", "gemini-2.5-flash"],
+    ["v1beta", "gemini-2.0-flash"],
+    ["v1beta", "gemini-2.5-flash-lite"],
+  ];
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+    contents,
+    generationConfig: { maxOutputTokens: 400, temperature: 0.6 },
+  });
+
+  let lastStatus = null;
+  for (const [version, model] of candidates) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const upstream = await fetch(
+        `https://generativelanguage.googleapis.com/${version}/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": apiKey,
+          },
+          body: payload,
+          signal: controller.signal,
+        }
+      );
+      if (upstream.status === 404) {
+        lastStatus = 404;
+        continue;
       }
-    );
-    if (!upstream.ok) {
-      return res
-        .status(502)
-        .json({ error: "assistant_unavailable", upstream_status: upstream.status });
-    }
-    const data = await upstream.json();
-    const reply =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || "")
-        .join("")
-        .trim() || "";
-    if (!reply) {
+      if (!upstream.ok) {
+        return res
+          .status(502)
+          .json({ error: "assistant_unavailable", upstream_status: upstream.status });
+      }
+      const data = await upstream.json();
+      const reply =
+        data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || "")
+          .join("")
+          .trim() || "";
+      if (!reply) {
+        return res.status(502).json({ error: "assistant_unavailable" });
+      }
+      return res.status(200).json({ reply });
+    } catch {
       return res.status(502).json({ error: "assistant_unavailable" });
+    } finally {
+      clearTimeout(timer);
     }
-    return res.status(200).json({ reply });
-  } catch {
-    return res.status(502).json({ error: "assistant_unavailable" });
-  } finally {
-    clearTimeout(timer);
   }
+  return res
+    .status(502)
+    .json({ error: "assistant_unavailable", upstream_status: lastStatus });
 };
