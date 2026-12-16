@@ -117,7 +117,9 @@ module.exports = async function handler(req, res) {
       }
     );
     if (!upstream.ok) {
-      return res.status(502).json({ error: "assistant_unavailable" });
+      return res
+        .status(502)
+        .json({ error: "assistant_unavailable", upstream_status: upstream.status });
     }
     const data = await upstream.json();
     const reply =
