@@ -30,6 +30,45 @@ Rules:
 - If you don't know something, or the question is outside these facts, politely offer the support email: jaysmoneyguides@zohomail.com
 - Keep every reply short: 2–4 sentences. Warm, helpful, no hype.`;
 
+// Scripted fallback: used only when GEMINI_API_KEY is missing or Google
+// rejects it, so shoppers always get a straight answer from the same store
+// facts. As soon as a working key is saved, Gemini answers first again.
+function scriptedReply(message) {
+  const m = message.toLowerCase();
+  // Christmas-arrival wording is only true through Dec 16, 2026 (PT).
+  const beforeCutoff = Date.now() < Date.UTC(2026, 11, 17, 8, 0, 0);
+  const cutoffLine = beforeCutoff
+    ? "Ordered by Dec 16, it's expected to arrive before Christmas — that's an estimate, not a guarantee."
+    : "I can't promise Christmas arrival at this point, so please order only if you're okay with it possibly arriving after.";
+  const has = (...words) => words.some((w) => m.includes(w));
+
+  if (has("earbud", "translat", "language"))
+    return "The Translation Earbuds are $44.99 with free US shipping, and you can check out as a guest with the Buy button — no account needed. I have to be straight with you: there's no published delivery timeframe for the earbuds, so I can't promise a delivery date for them. Questions? jaysmoneyguides@zohomail.com";
+  if (has("led strip", "light strip", "strip light", "led light"))
+    return "The LED Light Strip (5 m) is $29.99 with free US shipping, guest checkout via the Buy button. Its delivery window is 2–8 days, which is too wide to promise Christmas arrival — I won't promise that. Questions? jaysmoneyguides@zohomail.com";
+  if (has("projector", "galaxy", "star"))
+    return `The Star Projector is $39.99 with free US shipping, and guest checkout works with the Buy button — no account needed. ${cutoffLine}`;
+  if (has("drone", "flying ball", "ball"))
+    return `The Drone Ball is $19.99 with free US shipping, guest checkout via the Buy button. ${cutoffLine}`;
+  if (has("clock", "alarm"))
+    return `The 3D LED Alarm Clock is $19.99 with free US shipping, guest checkout via the Buy button. ${cutoffLine}`;
+  if (has("christmas", "arrive", "delivery", "deliver", "shipping", "ship", "when"))
+    return beforeCutoff
+      ? "Shipping is free anywhere in the US. The Star Projector, Drone Ball and 3D LED Clock ordered by Dec 16 are expected before Christmas (estimate, not a guarantee); the LED Strip's 2–8 day window is too wide to promise that, and the Translation Earbuds have no published delivery timeframe at all."
+      : "Shipping is free anywhere in the US, but I can't promise Christmas arrival at this point for any item. The LED Strip runs 2–8 days and the Translation Earbuds have no published delivery timeframe.";
+  if (has("price", "cost", "how much", "products", "sell", "gift"))
+    return "Here's the lineup, all with free US shipping and guest checkout: Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip (5 m) $29.99, Drone Ball $19.99, and 3D LED Alarm Clock $19.99. Tell me who it's for and I'll point you to the best fit.";
+  if (has("discount", "coupon", "refund", "return", "code"))
+    return "I can't promise discounts or refunds here — the prices on the page are the prices, with free US shipping included. For anything about a specific order, email jaysmoneyguides@zohomail.com and the owner will help you directly.";
+  if (has("order", "checkout", "account", "guest", "pay"))
+    return "Ordering is simple: tap the Buy button on the product you want and check out securely through Stripe. Guests can buy — no account needed — and shipping is free in the US.";
+  if (has("contact", "email", "support", "help", "human", "person"))
+    return "You can reach the store owner any time at jaysmoneyguides@zohomail.com. I'm the store's AI assistant, and I can also answer questions here about the products, prices and delivery.";
+  if (has("hi", "hello", "hey"))
+    return "Hi! I'm the store's AI assistant. I can help with the five gifts here — Star Projector ($39.99), Translation Earbuds ($44.99), LED Light Strip ($29.99), Drone Ball ($19.99) and 3D LED Clock ($19.99), all with free US shipping. Who are you shopping for?";
+  return "I can help with our five gifts — Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip $29.99, Drone Ball $19.99, 3D LED Clock $19.99 — all with free US shipping and guest checkout. Ask me about any of them, or email jaysmoneyguides@zohomail.com for anything else.";
+}
+
 // Best-effort in-memory per-IP rate limit (per warm instance).
 const hits = new Map();
 const WINDOW_MS = 60 * 1000;
@@ -50,9 +89,6 @@ module.exports = async function handler(req, res) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return res.status(500).json({ error: "not_configured" });
-  }
 
   const ip =
     (req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
@@ -76,6 +112,10 @@ module.exports = async function handler(req, res) {
   const message = body.message.trim();
   if (!message || message.length > 1000) {
     return res.status(400).json({ error: "message_invalid" });
+  }
+
+  if (!apiKey) {
+    return res.status(200).json({ reply: scriptedReply(message), fallback: true });
   }
 
   // Sanitize history: last 6 turns of {role: 'user'|'model', text: string}.
@@ -111,7 +151,6 @@ module.exports = async function handler(req, res) {
   });
 
   let lastStatus = null;
-  let lastMessage = null;
   for (const [version, model] of candidates) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45000);
@@ -128,25 +167,12 @@ module.exports = async function handler(req, res) {
           signal: controller.signal,
         }
       );
+      if (upstream.status === 404) {
+        lastStatus = 404;
+        continue;
+      }
       if (!upstream.ok) {
-        // Google's error message explains the failure (it never contains the
-        // key) — surface it so the store owner can act on the real reason.
-        try {
-          const errData = await upstream.json();
-          lastMessage =
-            (errData && errData.error && errData.error.message) || null;
-        } catch {
-          lastMessage = null;
-        }
-        lastStatus = upstream.status;
-        if (upstream.status === 404) {
-          continue;
-        }
-        return res.status(502).json({
-          error: "assistant_unavailable",
-          upstream_status: upstream.status,
-          upstream_message: lastMessage,
-        });
+        return res.status(200).json({ reply: scriptedReply(message), fallback: true });
       }
       const data = await upstream.json();
       const reply =
@@ -155,21 +181,14 @@ module.exports = async function handler(req, res) {
           .join("")
           .trim() || "";
       if (!reply) {
-        return res.status(502).json({ error: "assistant_unavailable" });
+        return res.status(200).json({ reply: scriptedReply(message), fallback: true });
       }
       return res.status(200).json({ reply });
     } catch {
-      return res.status(502).json({ error: "assistant_unavailable" });
+      return res.status(200).json({ reply: scriptedReply(message), fallback: true });
     } finally {
       clearTimeout(timer);
     }
   }
-  return res.status(502).json({
-    error: "assistant_unavailable",
-    upstream_status: lastStatus,
-    upstream_message: lastMessage,
-  });
+  return res.status(200).json({ reply: scriptedReply(message), fallback: true });
 };
-
-// redeploy 2026-12-15: pick up updated GEMINI_API_KEY
-// redeploy 2026-12-15b: pick up updated GEMINI_API_KEY
