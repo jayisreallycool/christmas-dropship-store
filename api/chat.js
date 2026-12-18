@@ -20,7 +20,7 @@ Shipping and ordering:
 - Support email: jaysmoneyguides@zohomail.com
 
 Delivery wording — be exact and honest, never stronger than this:
-- Star Projector, Drone Ball and 3D LED Alarm Clock ordered by Dec 16 are EXPECTED to arrive before Christmas. That is an estimate, never a guarantee.
+- The Christmas cutoff has passed — Christmas arrival is no longer expected for new orders, and new orders may arrive after Christmas. For the Star Projector, Drone Ball and 3D LED Alarm Clock, delivery typically takes 3–5 days after shipping (orders ship within 1–3 business days). All timeframes are estimates, never a guarantee.
 - The LED Light Strip's delivery window is 2–8 days, which is too wide to promise Christmas arrival — do not promise it.
 - The Translation Earbuds have NO published delivery timeframe. Never promise any delivery date or window for them.
 
