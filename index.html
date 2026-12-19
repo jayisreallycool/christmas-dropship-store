@@ -63,6 +63,14 @@
   section.panel ol, section.panel ul { padding-left:20px; margin:8px 0; }
   .faq p { margin:0 0 14px; }
   .faq b.q { display:block; margin-bottom:3px; }
+  .topnav { background:#fff; border-bottom:1px solid #e7e1d2; text-align:center; padding:10px 14px; }
+  .topnav a { margin:0 12px; text-decoration:none; font-weight:600; font-size:15px; }
+  .blogsec { margin-top:26px; }
+  .blogsec h2 { margin:0 0 6px; font-size:23px; }
+  .blogsec .blogintro { margin:0 0 16px; font-size:15px; line-height:1.55; color:#3c4654; }
+  .blog-card .date { font-size:12.5px; color:#68707c; text-transform:uppercase; letter-spacing:.08em; margin:0; }
+  .blog-card .read { font-weight:700; text-decoration:none; margin-top:auto; }
+  .allposts { margin:16px 0 0; font-size:15px; font-weight:700; }
   footer { text-align:center; color:#68707c; font-size:13.5px; padding:34px 20px 90px; }
   footer nav { margin-bottom:10px; }
   footer nav a { margin:0 10px; text-decoration:none; font-weight:600; }
@@ -91,6 +99,13 @@
 <body>
 
 <div class="banner">🏠 BrightNest is opening soon <span>— five problem-solving home gadgets, free US shipping at launch.</span></div>
+
+<nav class="topnav">
+  <a href="#shop">Shop</a>
+  <a href="#how">How it works</a>
+  <a href="#faq">FAQ</a>
+  <a href="blog/index.html">Blog</a>
+</nav>
 
 <header class="hero">
   <p class="brand">BrightNest</p>
@@ -254,6 +269,28 @@
       <li><b>We place your order.</b> Once your payment clears, we order your item from our supplier and it ships straight to you. Dispatch is typically within 2–4 business days, and delivery typically lands 5–10 business days in total. Those are honest estimates, not guarantees.</li>
     </ol>
     <p>Why the short wait? We place each order after payment clears, so we never take orders we can't fulfill. Free US shipping is included in every price.</p>
+  </section>
+
+  <section class="blogsec" id="blog">
+    <h2>From the BrightNest Blog</h2>
+    <p class="blogintro">Honest how-tos for the annoying home jobs — real steps, and straight talk about what a gadget can and can't do.</p>
+    <div class="grid">
+      <!-- HOMEPAGE BLOG CARDS: newest first, newest 3 only. The daily blog job inserts each
+           new post's card directly below this comment (copy the .blog-card pattern below),
+           then deletes any card beyond the newest 3. Fields: figure img = the post's real
+           gallery hero photo (gallery/<file>), .date = "Month D, YYYY", h3 = post title,
+           .demo = the post's 1-line summary, .read link href = blog/<slug>.html -->
+      <article class="product blog-card">
+        <figure><img src="gallery/scrubber-1.jpg" alt="Electric Spin Scrubber with extension handle and full brush head set"></figure>
+        <div class="body">
+          <p class="date">December 18, 2026</p>
+          <h3>How to Clean Shower Grout and Tile Without Scrubbing on Your Knees</h3>
+          <p class="demo">A baking soda paste, a little patience, and the right scrubbing help — plus an honest look at when the real fix is new caulk, not more scrubbing.</p>
+          <a class="read" href="blog/how-to-clean-shower-grout-and-tile.html">Read the post →</a>
+        </div>
+      </article>
+    </div>
+    <p class="allposts"><a href="blog/index.html">See all posts →</a></p>
   </section>
 
   <section class="panel faq" id="faq">
