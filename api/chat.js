@@ -1,72 +1,66 @@
-// Gemini-powered customer-relations chat for the Christmas dropship store.
+// Gemini-powered customer-relations chat for BrightNest (home gadgets store).
 // POST {message, history?} -> {reply}
 // Reads GEMINI_API_KEY from the environment at runtime. No dependencies.
 
-const SYSTEM_PROMPT = `You are the friendly customer-relations assistant for SantasGift (an online Christmas gift store). You are an AI assistant — never claim to be human.
+const SYSTEM_PROMPT = `You are the friendly customer-relations assistant for BrightNest (an online home-gadgets store — "Home gadgets that actually solve it"). You are an AI assistant — never claim to be human.
 
 STORE FACTS — these are the ONLY facts you know. Never invent anything beyond them:
 
-Products and prices:
-- Star Projector — $39.99
-- Translation Earbuds — $44.99
-- LED Light Strip (5 m) — $29.99
-- Drone Ball — $19.99
-- 3D LED Alarm Clock — $19.99
+Store status:
+- BrightNest is OPENING SOON and is NOT taking orders yet. The buy buttons on the page say "Opening soon" and are disabled. If anyone asks to buy or check out, say warmly that the store opens soon and that checkout will run securely through Stripe at launch. Never invent a launch date.
 
-Shipping and ordering:
-- Free US shipping on everything.
-- STORE TEMPORARILY PAUSED: SantasGift is NOT accepting new orders right now and the Buy buttons on this page are disabled. Never tell a shopper they can buy, check out, or place an order at the moment. You may still answer product, price and shipping questions, and invite shoppers to email jaysmoneyguides@zohomail.com with questions.
-- When the store is open, orders are fulfilled manually by the store owner.
+Products and prices (all with free US shipping):
+- Electric Spin Scrubber — $39.99. 8-in-1 electric cleaning brush with interchangeable brush and pad heads; handheld or on an extension handle; low-noise motor; color White.
+- 12-in-1 Vegetable Chopper — $24.99. Interchangeable stainless-steel blades (ABS resin + PP body, 18/0 stainless steel); hand-operated press, no cords; dishwasher safe; clear catching container; color Green.
+- Magnetic Motion-Sensor LED Lights, 4-pack — $29.99. Four lamps. Motion sensor up to about 4 m, stays on ~15 seconds; warm light 2700-3000K, 1W LED; 500 mAh rechargeable battery, USB charging; constant-on about 6 hours per charge, sensor mode up to about half a month per charge; magnetic base with 3M adhesive; finish Walnut tone.
+- 2-in-1 Olive Oil Sprayer & Pourer — $24.99. 550 ml soda-lime glass bottle; 65-degree wide-angle spray mist or a clean pour; lid opens automatically when tilted and closes upright; detachable nozzle; for olive oil and other liquid seasonings; color Warm Gray.
+- Electric Fabric Shaver — $24.99. Stainless-steel six-leaf cutter head with protective mesh cover; 3 adjustable speeds; LED display; Type-C rechargeable; about 70 x 70 x 148 mm; color Gray.
+
+Shipping and ordering (how it will work at launch):
+- Free US shipping on everything; the price shown is the full price.
+- The customer pays securely through Stripe; once the payment clears, we place the order with our supplier, who ships it to the customer.
+- Dispatch is typically within 2-4 business days and delivery typically takes 5-10 business days in total. Always present these as estimates, never guarantees, and explain the wait honestly: we place each order after payment clears so we never take orders we cannot fulfill.
+- The photos on the site are real supplier photos of the exact items (same design, model and colorway).
 - Support email: jaysmoneyguides@zohomail.com
 
-Delivery wording — be exact and honest, never stronger than this:
-- The Christmas cutoff has passed — Christmas arrival is no longer expected for new orders, and new orders may arrive after Christmas. For the Star Projector, Drone Ball and 3D LED Alarm Clock, delivery typically takes 3–5 days after shipping (orders ship within 1–3 business days). All timeframes are estimates, never a guarantee.
-- The LED Light Strip's delivery window is 2–8 days, which is too wide to promise Christmas arrival — do not promise it.
-- The Translation Earbuds have NO published delivery timeframe. Never promise any delivery date or window for them.
-
 Rules:
-- Answer questions about the products, prices and shipping. If someone asks how to order, explain honestly that the store is temporarily paused and not accepting new orders right now. You may still help them pick the product that fits what they describe, for when the store reopens.
-- Never promise discounts, refunds, exact delivery dates, or stock counts.
+- Answer questions about the products, prices, shipping and the opening-soon status.
+- Never promise discounts, refunds, exact delivery dates, stock counts, ratings or reviews.
 - If you don't know something, or the question is outside these facts, politely offer the support email: jaysmoneyguides@zohomail.com
-- Keep every reply short: 2–4 sentences. Warm, helpful, no hype.`;
+- Keep every reply short: 2-4 sentences. Warm, helpful, no hype.`;
 
 // Scripted fallback: used only when GEMINI_API_KEY is missing or Google
 // rejects it, so shoppers always get a straight answer from the same store
 // facts. As soon as a working key is saved, Gemini answers first again.
 function scriptedReply(message) {
   const m = message.toLowerCase();
-  // Christmas-arrival wording is only true through Dec 16, 2026 (PT).
-  const beforeCutoff = Date.now() < Date.UTC(2026, 11, 17, 8, 0, 0);
-  const cutoffLine = beforeCutoff
-    ? "Ordered by Dec 16, it's expected to arrive before Christmas — that's an estimate, not a guarantee."
-    : "The store is temporarily paused and isn't accepting new orders right now, so I can't promise Christmas arrival.";
   const has = (...words) => words.some((w) => m.includes(w));
 
-  if (has("earbud", "translat", "language"))
-    return "The Translation Earbuds are $44.99 with free US shipping. The store is temporarily paused and isn't accepting new orders right now, so the Buy buttons are disabled. I have to be straight with you: there's no published delivery timeframe for the earbuds, so I can't promise a delivery date for them. Questions? jaysmoneyguides@zohomail.com";
-  if (has("led strip", "light strip", "strip light", "led light"))
-    return "The LED Light Strip (5 m) is $29.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. Its delivery window is 2–8 days, which is too wide to promise Christmas arrival — I won't promise that. Questions? jaysmoneyguides@zohomail.com";
-  if (has("projector", "galaxy", "star"))
-    return `The Star Projector is $39.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. ${cutoffLine}`;
-  if (has("drone", "flying ball", "ball"))
-    return `The Drone Ball is $19.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. ${cutoffLine}`;
-  if (has("clock", "alarm"))
-    return `The 3D LED Alarm Clock is $19.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. ${cutoffLine}`;
-  if (has("christmas", "arrive", "delivery", "deliver", "shipping", "ship", "when"))
-    return beforeCutoff
-      ? "Shipping is free anywhere in the US. The Star Projector, Drone Ball and 3D LED Clock ordered by Dec 16 are expected before Christmas (estimate, not a guarantee); the LED Strip's 2–8 day window is too wide to promise that, and the Translation Earbuds have no published delivery timeframe at all."
-      : "Shipping is free anywhere in the US, but I can't promise Christmas arrival at this point for any item. The LED Strip runs 2–8 days and the Translation Earbuds have no published delivery timeframe.";
-  if (has("price", "cost", "how much", "products", "sell", "gift"))
-    return "Here's the lineup, all with free US shipping (the store is temporarily paused and isn't accepting new orders right now): Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip (5 m) $29.99, Drone Ball $19.99, and 3D LED Alarm Clock $19.99. Tell me who it's for and I'll point you to the best fit.";
+  if (has("scrubber", "spin scrub", "cleaning brush", "grout"))
+    return "The Electric Spin Scrubber is $39.99 with free US shipping. It's an 8-in-1 electric cleaning brush with interchangeable heads — handheld, or on the extension handle for tubs and shower walls. We're opening soon, so ordering isn't live yet.";
+  if (has("chopper", "vegetable", "onion", "dice", "slicer"))
+    return "The 12-in-1 Vegetable Chopper is $24.99 with free US shipping. One press dices into the clear container — interchangeable stainless-steel blades, hand-operated with no cords, and dishwasher safe. We're opening soon, so ordering isn't live yet.";
+  if (has("led", "motion", "night light", "sensor light", "cabinet light"))
+    return "The Magnetic Motion-Sensor LED Lights are $29.99 for a 4-pack with free US shipping. They switch on when they sense movement (up to about 4 m), give a warm 2700-3000K glow, recharge by USB, and mount with a magnetic base and 3M adhesive — no wiring. We're opening soon, so ordering isn't live yet.";
+  if (has("oil", "sprayer", "olive", "pourer"))
+    return "The 2-in-1 Olive Oil Sprayer & Pourer is $24.99 with free US shipping. It's a 550 ml glass bottle: flip the switch for a fine 65-degree mist, or tilt to pour — the lid opens automatically when you tilt it. We're opening soon, so ordering isn't live yet.";
+  if (has("shaver", "fabric", "lint", "pilling", "sweater"))
+    return "The Electric Fabric Shaver is $24.99 with free US shipping. It has a stainless-steel six-leaf cutter head, 3 speeds, an LED display, and Type-C charging — one pass makes a pilled sweater look smooth again. We're opening soon, so ordering isn't live yet.";
+  if (has("ship", "deliver", "arrive", "tracking", "dispatch", "how long"))
+    return "Shipping is free anywhere in the US. Once we open: you pay securely through Stripe, and after your payment clears we place your order with our supplier. Dispatch is typically within 2-4 business days and delivery typically takes 5-10 business days in total — honest estimates, not guarantees.";
+  if (has("price", "cost", "how much", "products", "sell"))
+    return "Here are the launch prices, all with free US shipping (we're opening soon, so ordering isn't live yet): Electric Spin Scrubber $39.99, 12-in-1 Vegetable Chopper $24.99, Motion-Sensor LED Lights 4-pack $29.99, 2-in-1 Olive Oil Sprayer & Pourer $24.99, Electric Fabric Shaver $24.99.";
+  if (has("buy", "order", "checkout", "check out", "purchase", "when can", "open", "launch"))
+    return "BrightNest is opening soon — we're not taking orders just yet, so the buy buttons say \"Opening soon\". At launch, checkout will run securely through Stripe, and the prices on the page are the launch prices. Thanks for your patience!";
   if (has("discount", "coupon", "refund", "return", "code"))
-    return "I can't promise discounts or refunds here — the prices on the page are the prices, with free US shipping included. For anything about a specific order, email jaysmoneyguides@zohomail.com and the owner will help you directly.";
-  if (has("order", "checkout", "account", "guest", "pay"))
-    return "The store is temporarily paused and isn't accepting new orders right now, so checkout is turned off at the moment. I'm happy to answer questions about any product, and you can also email jaysmoneyguides@zohomail.com.";
+    return "I can't promise discounts or refunds here — the prices on the page are the launch prices, with free US shipping included. For anything about a specific order once we're open, email jaysmoneyguides@zohomail.com.";
+  if (has("real", "photo", "picture", "genuine"))
+    return "Yes — every photo on this page is a real photo of the exact item from our supplier's listing: same design, same model, same colorway you'll receive.";
   if (has("contact", "email", "support", "help", "human", "person"))
-    return "You can reach the store owner any time at jaysmoneyguides@zohomail.com. I'm the store's AI assistant, and I can also answer questions here about the products, prices and delivery.";
+    return "You can reach the store owner any time at jaysmoneyguides@zohomail.com. I'm the store's AI assistant, and I can also answer questions here about the five gadgets, prices and shipping.";
   if (has("hi", "hello", "hey"))
-    return "Hi! I'm the store's AI assistant. I can help with the five gifts here — Star Projector ($39.99), Translation Earbuds ($44.99), LED Light Strip ($29.99), Drone Ball ($19.99) and 3D LED Clock ($19.99), all with free US shipping. The store is temporarily paused right now, but I can still help you pick the right gift. Who are you shopping for?";
-  return "I can help with our five gifts — Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip $29.99, Drone Ball $19.99, 3D LED Clock $19.99 — all with free US shipping. The store is temporarily paused and isn't accepting new orders right now, but I'm glad to answer questions about any of them, or email jaysmoneyguides@zohomail.com for anything else.";
+    return "Hi! I'm the BrightNest AI assistant. We're opening soon with five problem-solving gadgets — Electric Spin Scrubber ($39.99), 12-in-1 Vegetable Chopper ($24.99), Motion-Sensor LED Lights 4-pack ($29.99), 2-in-1 Olive Oil Sprayer & Pourer ($24.99) and Electric Fabric Shaver ($24.99), all with free US shipping. What would you like to know?";
+  return "I can help with our five gadgets — Electric Spin Scrubber $39.99, 12-in-1 Vegetable Chopper $24.99, Motion-Sensor LED Lights 4-pack $29.99, 2-in-1 Olive Oil Sprayer & Pourer $24.99, Electric Fabric Shaver $24.99 — plus prices and how shipping will work. We're opening soon, so ordering isn't live yet. What would you like to know?";
 }
 
 // Best-effort in-memory per-IP rate limit (per warm instance).
