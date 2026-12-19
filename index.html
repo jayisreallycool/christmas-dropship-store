@@ -80,6 +80,10 @@
   .free{font-size:.85rem;font-weight:700;color:var(--pine)}
   .buy{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--btn);color:var(--btn-ink);text-decoration:none;font-weight:800;font-size:1.08rem;border-radius:12px;padding:15px 18px;min-height:52px;margin-top:10px}
   .buy:active{transform:translateY(1px)}
+  button.buy{border:0;width:100%;font-family:inherit;cursor:not-allowed;opacity:.65}
+  .pause-notice{max-width:1080px;margin:18px auto 0;padding:0 18px}
+  .pause-notice .pause-box{background:#fef3c7;color:#78350f;border:2px solid #f59e0b;border-radius:14px;padding:16px 20px;text-align:center;font-size:1.05rem;line-height:1.5}
+  .pause-notice .pause-box b{font-size:1.15rem}
   .secure{font-size:.8rem;color:var(--muted);text-align:center;margin:0}
 
   /* How it works / FAQ */
@@ -150,14 +154,22 @@
   <small>Delivery times below are typical estimates, not a guarantee — new orders may arrive after Christmas.</small>
 </div>
 
+
+<div class="pause-notice" role="alert">
+  <div class="pause-box">
+    <b>&#9208; We&rsquo;re temporarily paused</b><br>
+    SantasGift isn&rsquo;t accepting new orders right now. You&rsquo;re welcome to browse everything below &mdash; and if you have a question about a product or an existing order, email us any time at jaysmoneyguides@zohomail.com. Thanks for stopping by!
+  </div>
+</div>
+
 <header class="hero wrap">
   <h1>Christmas tech gifts that can <em>still delight — even after Christmas</em></h1>
-  <p>Five fun, giftable gadgets — all in stock in US warehouses, all with free US shipping, and all checked out securely through Stripe. No accounts, no upsells at the door.</p>
+  <p>Five fun, giftable gadgets from US warehouses, all with free US shipping. The store is temporarily paused and not accepting new orders right now — browsing is welcome, and questions are always welcome by email.</p>
   <ul class="perks">
     <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Free US shipping on everything</li>
     <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Ships from US warehouses</li>
-    <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Secure Stripe checkout</li>
-    <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Tracking emailed after purchase</li>
+    <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Temporarily paused — no new orders</li>
+    <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg> Questions? Email us any time</li>
   </ul>
   <nav class="chips" aria-label="Shop by who it is for">
     <a href="#star-projector">🌌 For stargazers</a>
@@ -166,7 +178,7 @@
     <a href="#led-strip">🎮 For gamers &amp; movie rooms</a>
     <a href="#led-clock">⏰ For desks &amp; dorms</a>
   </nav>
-  <p class="botstrip">🎁 <b>Not sure which gift fits?</b> Tap the chat bubble in the corner — our assistant matches gifts to people in seconds and answers delivery questions honestly.</p>
+  <p class="botstrip">🎁 <b>Not sure which gift fits?</b> Tap the chat bubble in the corner — our assistant can answer product and delivery questions. (Ordering is paused right now.)</p>
 </header>
 
 <main class="wrap">
@@ -187,8 +199,9 @@
         <p class="ship"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Ships from a California warehouse — delivery typically 3–5 days.</span></p>
         <p class="cutoff">Delivery typically takes 3–5 days after shipping. The Christmas cutoff has passed — Christmas arrival is no longer expected for new orders.</p>
         <div class="price-row"><span class="price">$39.99</span><span class="free">Free US shipping</span></div>
-        <a class="buy" href="https://buy.stripe.com/fZu5kD71y8fo4Lw1MQ8N20L">Buy the Star Projector — $39.99</a>
-        <p class="secure">Secure Stripe checkout · No account needed · Tracking emailed after purchase</p>
+        <!-- PAUSED 2026-12-18: original Stripe buy link (restore this anchor to resume): <a class="buy" href="https://buy.stripe.com/fZu5kD71y8fo4Lw1MQ8N20L">Buy the Star Projector — $39.99</a> -->
+        <button class="buy" type="button" disabled aria-disabled="true">Temporarily paused — not accepting orders</button>
+        <p class="secure">Temporarily paused — not accepting new orders right now</p>
       </div>
     </article>
 
@@ -208,8 +221,9 @@
         <p class="ship"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Ships from a US warehouse with fast free shipping.</span></p>
         <p class="cutoff">No delivery timeframe is published for this item yet.</p>
         <div class="price-row"><span class="price">$44.99</span><span class="free">Free US shipping</span></div>
-        <a class="buy" href="https://buy.stripe.com/eVq5kDfy4fHQ2Dobnq8N20N">Buy the Earbuds — $44.99</a>
-        <p class="secure">Secure Stripe checkout · No account needed · Tracking emailed after purchase</p>
+        <!-- PAUSED 2026-12-18: original Stripe buy link (restore this anchor to resume): <a class="buy" href="https://buy.stripe.com/eVq5kDfy4fHQ2Dobnq8N20N">Buy the Earbuds — $44.99</a> -->
+        <button class="buy" type="button" disabled aria-disabled="true">Temporarily paused — not accepting orders</button>
+        <p class="secure">Temporarily paused — not accepting new orders right now</p>
       </div>
     </article>
 
@@ -227,8 +241,9 @@
         <p class="ship"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Ships from a US warehouse — delivery typically 2–8 days.</span></p>
         <p class="cutoff">Delivery typically takes 2–8 days — too wide a window to promise Christmas arrival.</p>
         <div class="price-row"><span class="price">$29.99</span><span class="free">Free US shipping</span></div>
-        <a class="buy" href="https://buy.stripe.com/00wdR95Xu53c7XIcru8N20Q">Buy the LED Strip — $29.99</a>
-        <p class="secure">Secure Stripe checkout · No account needed · Tracking emailed after purchase</p>
+        <!-- PAUSED 2026-12-18: original Stripe buy link (restore this anchor to resume): <a class="buy" href="https://buy.stripe.com/00wdR95Xu53c7XIcru8N20Q">Buy the LED Strip — $29.99</a> -->
+        <button class="buy" type="button" disabled aria-disabled="true">Temporarily paused — not accepting orders</button>
+        <p class="secure">Temporarily paused — not accepting new orders right now</p>
       </div>
     </article>
 
@@ -246,8 +261,9 @@
         <p class="ship"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Ships from a California warehouse — delivery typically 3–5 days.</span></p>
         <p class="cutoff">Delivery typically takes 3–5 days after shipping. The Christmas cutoff has passed — Christmas arrival is no longer expected for new orders.</p>
         <div class="price-row"><span class="price">$19.99</span><span class="free">Free US shipping</span></div>
-        <a class="buy" href="https://buy.stripe.com/00w00jdpW9jsguefDG8N20O">Buy the Drone Ball — $19.99</a>
-        <p class="secure">Secure Stripe checkout · No account needed · Tracking emailed after purchase</p>
+        <!-- PAUSED 2026-12-18: original Stripe buy link (restore this anchor to resume): <a class="buy" href="https://buy.stripe.com/00w00jdpW9jsguefDG8N20O">Buy the Drone Ball — $19.99</a> -->
+        <button class="buy" type="button" disabled aria-disabled="true">Temporarily paused — not accepting orders</button>
+        <p class="secure">Temporarily paused — not accepting new orders right now</p>
       </div>
     </article>
 
@@ -265,8 +281,9 @@
         <p class="ship"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><span>Ships from a California warehouse — delivery typically 3–5 days.</span></p>
         <p class="cutoff">Delivery typically takes 3–5 days after shipping. The Christmas cutoff has passed — Christmas arrival is no longer expected for new orders.</p>
         <div class="price-row"><span class="price">$19.99</span><span class="free">Free US shipping</span></div>
-        <a class="buy" href="https://buy.stripe.com/14AaEXclSdzI4Lw6368N20P">Buy the LED Clock — $19.99</a>
-        <p class="secure">Secure Stripe checkout · No account needed · Tracking emailed after purchase</p>
+        <!-- PAUSED 2026-12-18: original Stripe buy link (restore this anchor to resume): <a class="buy" href="https://buy.stripe.com/14AaEXclSdzI4Lw6368N20P">Buy the LED Clock — $19.99</a> -->
+        <button class="buy" type="button" disabled aria-disabled="true">Temporarily paused — not accepting orders</button>
+        <p class="secure">Temporarily paused — not accepting new orders right now</p>
       </div>
     </article>
 

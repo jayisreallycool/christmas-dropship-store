@@ -15,8 +15,8 @@ Products and prices:
 
 Shipping and ordering:
 - Free US shipping on everything.
-- Checkout is via the Buy buttons on this page (secure Stripe checkout). Guests can buy — no account needed.
-- Orders are fulfilled manually by the store owner; buyers complete their purchase through the checkout flow.
+- STORE TEMPORARILY PAUSED: SantasGift is NOT accepting new orders right now and the Buy buttons on this page are disabled. Never tell a shopper they can buy, check out, or place an order at the moment. You may still answer product, price and shipping questions, and invite shoppers to email jaysmoneyguides@zohomail.com with questions.
+- When the store is open, orders are fulfilled manually by the store owner.
 - Support email: jaysmoneyguides@zohomail.com
 
 Delivery wording — be exact and honest, never stronger than this:
@@ -25,7 +25,7 @@ Delivery wording — be exact and honest, never stronger than this:
 - The Translation Earbuds have NO published delivery timeframe. Never promise any delivery date or window for them.
 
 Rules:
-- Answer questions about the products, prices, shipping and how to order. Gently steer shoppers toward the product that fits what they describe.
+- Answer questions about the products, prices and shipping. If someone asks how to order, explain honestly that the store is temporarily paused and not accepting new orders right now. You may still help them pick the product that fits what they describe, for when the store reopens.
 - Never promise discounts, refunds, exact delivery dates, or stock counts.
 - If you don't know something, or the question is outside these facts, politely offer the support email: jaysmoneyguides@zohomail.com
 - Keep every reply short: 2–4 sentences. Warm, helpful, no hype.`;
@@ -39,34 +39,34 @@ function scriptedReply(message) {
   const beforeCutoff = Date.now() < Date.UTC(2026, 11, 17, 8, 0, 0);
   const cutoffLine = beforeCutoff
     ? "Ordered by Dec 16, it's expected to arrive before Christmas — that's an estimate, not a guarantee."
-    : "I can't promise Christmas arrival at this point, so please order only if you're okay with it possibly arriving after.";
+    : "The store is temporarily paused and isn't accepting new orders right now, so I can't promise Christmas arrival.";
   const has = (...words) => words.some((w) => m.includes(w));
 
   if (has("earbud", "translat", "language"))
-    return "The Translation Earbuds are $44.99 with free US shipping, and you can check out as a guest with the Buy button — no account needed. I have to be straight with you: there's no published delivery timeframe for the earbuds, so I can't promise a delivery date for them. Questions? jaysmoneyguides@zohomail.com";
+    return "The Translation Earbuds are $44.99 with free US shipping. The store is temporarily paused and isn't accepting new orders right now, so the Buy buttons are disabled. I have to be straight with you: there's no published delivery timeframe for the earbuds, so I can't promise a delivery date for them. Questions? jaysmoneyguides@zohomail.com";
   if (has("led strip", "light strip", "strip light", "led light"))
-    return "The LED Light Strip (5 m) is $29.99 with free US shipping, guest checkout via the Buy button. Its delivery window is 2–8 days, which is too wide to promise Christmas arrival — I won't promise that. Questions? jaysmoneyguides@zohomail.com";
+    return "The LED Light Strip (5 m) is $29.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. Its delivery window is 2–8 days, which is too wide to promise Christmas arrival — I won't promise that. Questions? jaysmoneyguides@zohomail.com";
   if (has("projector", "galaxy", "star"))
-    return `The Star Projector is $39.99 with free US shipping, and guest checkout works with the Buy button — no account needed. ${cutoffLine}`;
+    return `The Star Projector is $39.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. ${cutoffLine}`;
   if (has("drone", "flying ball", "ball"))
-    return `The Drone Ball is $19.99 with free US shipping, guest checkout via the Buy button. ${cutoffLine}`;
+    return `The Drone Ball is $19.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. ${cutoffLine}`;
   if (has("clock", "alarm"))
-    return `The 3D LED Alarm Clock is $19.99 with free US shipping, guest checkout via the Buy button. ${cutoffLine}`;
+    return `The 3D LED Alarm Clock is $19.99 with free US shipping. The store is temporarily paused, so it isn't accepting new orders right now. ${cutoffLine}`;
   if (has("christmas", "arrive", "delivery", "deliver", "shipping", "ship", "when"))
     return beforeCutoff
       ? "Shipping is free anywhere in the US. The Star Projector, Drone Ball and 3D LED Clock ordered by Dec 16 are expected before Christmas (estimate, not a guarantee); the LED Strip's 2–8 day window is too wide to promise that, and the Translation Earbuds have no published delivery timeframe at all."
       : "Shipping is free anywhere in the US, but I can't promise Christmas arrival at this point for any item. The LED Strip runs 2–8 days and the Translation Earbuds have no published delivery timeframe.";
   if (has("price", "cost", "how much", "products", "sell", "gift"))
-    return "Here's the lineup, all with free US shipping and guest checkout: Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip (5 m) $29.99, Drone Ball $19.99, and 3D LED Alarm Clock $19.99. Tell me who it's for and I'll point you to the best fit.";
+    return "Here's the lineup, all with free US shipping (the store is temporarily paused and isn't accepting new orders right now): Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip (5 m) $29.99, Drone Ball $19.99, and 3D LED Alarm Clock $19.99. Tell me who it's for and I'll point you to the best fit.";
   if (has("discount", "coupon", "refund", "return", "code"))
     return "I can't promise discounts or refunds here — the prices on the page are the prices, with free US shipping included. For anything about a specific order, email jaysmoneyguides@zohomail.com and the owner will help you directly.";
   if (has("order", "checkout", "account", "guest", "pay"))
-    return "Ordering is simple: tap the Buy button on the product you want and check out securely through Stripe. Guests can buy — no account needed — and shipping is free in the US.";
+    return "The store is temporarily paused and isn't accepting new orders right now, so checkout is turned off at the moment. I'm happy to answer questions about any product, and you can also email jaysmoneyguides@zohomail.com.";
   if (has("contact", "email", "support", "help", "human", "person"))
     return "You can reach the store owner any time at jaysmoneyguides@zohomail.com. I'm the store's AI assistant, and I can also answer questions here about the products, prices and delivery.";
   if (has("hi", "hello", "hey"))
-    return "Hi! I'm the store's AI assistant. I can help with the five gifts here — Star Projector ($39.99), Translation Earbuds ($44.99), LED Light Strip ($29.99), Drone Ball ($19.99) and 3D LED Clock ($19.99), all with free US shipping. Who are you shopping for?";
-  return "I can help with our five gifts — Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip $29.99, Drone Ball $19.99, 3D LED Clock $19.99 — all with free US shipping and guest checkout. Ask me about any of them, or email jaysmoneyguides@zohomail.com for anything else.";
+    return "Hi! I'm the store's AI assistant. I can help with the five gifts here — Star Projector ($39.99), Translation Earbuds ($44.99), LED Light Strip ($29.99), Drone Ball ($19.99) and 3D LED Clock ($19.99), all with free US shipping. The store is temporarily paused right now, but I can still help you pick the right gift. Who are you shopping for?";
+  return "I can help with our five gifts — Star Projector $39.99, Translation Earbuds $44.99, LED Light Strip $29.99, Drone Ball $19.99, 3D LED Clock $19.99 — all with free US shipping. The store is temporarily paused and isn't accepting new orders right now, but I'm glad to answer questions about any of them, or email jaysmoneyguides@zohomail.com for anything else.";
 }
 
 // Best-effort in-memory per-IP rate limit (per warm instance).
